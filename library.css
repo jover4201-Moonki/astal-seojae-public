@@ -87,7 +87,7 @@
 .homeMain-art figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:64px 24px 20px;background:linear-gradient(to top,rgba(5,5,6,.9),rgba(5,5,6,0));color:#F3EFE6}
 .homeMain-art figcaption b{font-family:var(--font-display);font-size:19px;font-weight:500;letter-spacing:.01em}
 .homeMain-art figcaption span{font-size:12.5px;color:rgba(243,239,230,.78)}
-.homeBrowse .heading{margin-top:56px}
+.homeBrowse .heading,.homeFavs .heading{margin-top:56px}
 .homeMore{display:flex;justify-content:center;margin:30px 0 0}
 .homeMore-link{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none;transition:border-color .2s,color .2s,background .2s}
 .homeMore-link svg{width:15px;height:15px}
@@ -112,7 +112,12 @@
   .homeMain-stats dd{font-size:23px}
   .homeMain-art{max-width:100%;border-radius:24px}
   .homeMain-art figcaption{padding:54px 18px 16px}
-  .homeMain + .heading{margin-top:40px}
+  .homeBrowse .heading,.homeFavs .heading{margin-top:40px}
+}
+@media (max-width:380px){
+  .homeMain-actions{gap:8px}
+  .homeMain-cta{padding:0 6px 0 16px;gap:9px}
+  .homeMain-alt{padding:0 12px;font-size:12.5px}
 }
 .homeEmpty .cta{display:inline-flex;align-items:center;gap:9px;margin-top:15px;min-height:46px;padding:0 21px;text-decoration:none}
 .homeEmpty .cta svg{width:17px;height:17px;flex:none}
