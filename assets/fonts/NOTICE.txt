@@ -1,0 +1,10 @@
+﻿NOTICE
+
+Font: Nanum Barun Gothic (나눔바른고딕)
+Copyright: NAVER Corp.
+License: SIL Open Font License, Version 1.1 — https://openfontlicense.org
+Source: user-supplied archive 나눔바른고딕.Zip (NanumFontSetup_OTF_BARUNGOTHIC)
+
+These two WOFF2 files are web subsets (all Hangul syllables, Latin, punctuation and symbols used by the site) converted from the original OTF files for this homepage.
+- NanumBarunGothic-Regular.woff2 (weight 400)
+- NanumBarunGothic-Bold.woff2 (weight 700)

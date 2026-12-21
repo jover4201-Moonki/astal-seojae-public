@@ -1,0 +1,9 @@
+﻿NOTICE — homepage photos
+
+The four JPG files in this folder (photo-vessel, photo-finance, photo-martingale, photo-basics) are decorative editorial still-life images rendered locally for Astal 서재 on 2026-12-21 using Three.js (code-generated 3D scenes: no external photos, no stock images, no AI image service).
+- photo-vessel.jpg — ceramic bowl with gold coins
+- photo-finance.jpg — report pages, calculator, coffee, glasses and pen
+- photo-martingale.jpg — black dice with gold pips and gold coins on dark slate
+- photo-basics.jpg — study desk with open notebook, pencil, coffee, books and coins
+
+They are illustrations for the study library, not photos of real products, companies or events.
