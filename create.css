@@ -68,6 +68,8 @@ nav a,.logo{white-space:nowrap}
 .studio .sync{font-size:14px;color:var(--accent);padding-inline:10px}
 .studio .result{scroll-margin-top:calc(var(--head) + 12px)}
 .studio .consent p{margin:12px 0}
+.studio .consent .aiModel{margin:-2px 0 10px;font-family:var(--font-num);font-size:11px;letter-spacing:.02em;color:var(--dim)}
+.studio .consent .aiModel b{color:var(--ink);font-weight:700}
 .studio .preview{max-height:65vh;overflow:auto}
 .studio .preview p{white-space:pre-line;color:var(--ink);font-size:15px;line-height:1.8}
 .studio .preview figure{margin:12px 0;font-size:13px}
