@@ -8,3 +8,11 @@ Source: user-supplied archive 나눔바른고딕.Zip (NanumFontSetup_OTF_BARUNGO
 These two WOFF2 files are web subsets (all Hangul syllables, Latin, punctuation and symbols used by the site) converted from the original OTF files for this homepage.
 - NanumBarunGothic-Regular.woff2 (weight 400)
 - NanumBarunGothic-Bold.woff2 (weight 700)
+
+Font: Ria Sans (리아체)
+Copyright: © 2025 Lotte GRS co.,ltd — all rights reserved
+License: see RiaSans_license.pdf (user-supplied archive RiaSans_OTF.zip / RiaSans_TTF.zip)
+These three WOFF2 files are web versions converted from the original OTF files for the site logo.
+- RiaSans-Regular.woff2 (weight 400)
+- RiaSans-Bold.woff2 (weight 700)
+- RiaSans-ExtraBold.woff2 (weight 800)

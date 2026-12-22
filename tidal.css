@@ -11,6 +11,9 @@
 @font-face{font-family:"Instrument Sans";src:url("assets/fonts/InstrumentSans-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("assets/fonts/GeistMono-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("assets/fonts/GeistMono-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Ria Sans";src:url("assets/fonts/RiaSans-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Ria Sans";src:url("assets/fonts/RiaSans-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Ria Sans";src:url("assets/fonts/RiaSans-ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
 
 :root{
   --font-ui:"Noto Sans KR","Nanum Barun Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -73,8 +76,8 @@ header .wrap{gap:16px}
   background:none;border-radius:0;box-shadow:none;
 }
 .seal svg{display:block;width:100%;height:100%}
-.brand-word{font-family:var(--font-display);font-weight:500;font-size:22px;letter-spacing:-.03em;display:inline-flex;align-items:baseline;gap:5px;color:var(--ink)}
-.brand-word em{font-family:"Instrument Serif",serif;font-style:normal;font-weight:400;font-size:29px;letter-spacing:-.01em;line-height:1}
+.brand-word{font-family:"Ria Sans",var(--font-ui);font-weight:800;font-size:22px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;gap:5px;color:var(--ink)}
+.brand-word em{font-family:"Ria Sans",var(--font-ui);font-style:normal;font-weight:800;font-size:25px;letter-spacing:-.01em;line-height:1}
 nav{
   position:relative;margin-left:40px;height:auto;padding:0;gap:25px;border:0;border-radius:0;
   background:none;color:var(--dim);font-weight:500;white-space:nowrap;
@@ -442,7 +445,7 @@ button:hover,dialog a:not(.cta):hover{background:var(--soft);color:var(--accent)
   nav a{font-size:12.5px}
   .search{width:min(17vw,170px)}
   .brand-word{font-size:20px}
-  .brand-word em{font-size:26px}
+  .brand-word em{font-size:23px}
   .hero{grid-template-columns:minmax(0,1fr) 372px;gap:26px}
   .hero h1{font-size:clamp(50px,7.3vw,92px)}
   .hero .hero-copy p{font-size:15.5px}
@@ -466,7 +469,7 @@ button:hover,dialog a:not(.cta):hover{background:var(--soft);color:var(--accent)
   #theme{grid-column:3;grid-row:1}
   .headerAuthBtn{width:38px;height:38px;padding:0}
   .brand-word{font-size:18px;gap:4px}
-  .brand-word em{font-size:23px}
+  .brand-word em{font-size:21px}
   .seal{width:27px;height:27px;font-size:15px;border-radius:4px}
   nav{margin-left:0;gap:15px}
   nav a{font-size:12.5px;height:30px}
