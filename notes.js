@@ -19,9 +19,10 @@ const svg={
  google:'<svg class="gLogo" aria-hidden="true" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
   caret:'<svg class="haCaret" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
   upload:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>',
-  file:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h4"/></svg>'
+  file:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5M10 16h4"/></svg>',
+  sort:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l4-4 4 4M8 4v16M12 16l4 4 4-4M16 20V4"/></svg>'
 }
-const state={user:null,configured:false,redirectUri:'',clientId:'',hasSecret:false,available:(location.protocol==='http:'||location.protocol==='https:')&&(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='18765',meFetched:false,notes:[],subject:'all',query:'',loading:true,loadToken:0}
+const state={user:null,configured:false,redirectUri:'',clientId:'',hasSecret:false,available:(location.protocol==='http:'||location.protocol==='https:')&&(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.port==='18765',meFetched:false,notes:[],studioNotes:[],subject:'all',monthOnly:false,sort:'date-desc',query:'',loading:true,loadToken:0}
 let headerMenuOpen=false
 const attr=s=>esc(String(s??'')).replaceAll('"','&quot;')
 const html=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -29,7 +30,9 @@ function todayKST(){return new Date(Date.now()+9*3600*1000).toISOString().slice(
 function nowISO(){return new Date().toISOString()}
 function fmtDate(d){return /^\d{4}-\d{2}-\d{2}$/.test(String(d||''))?String(d).replaceAll('-','.'):String(d||'')}
 function fmtWhen(iso){const t=Date.parse(iso);if(!Number.isFinite(t))return '';const k=new Date(t+9*3600*1000);return k.toISOString().slice(0,10).replaceAll('-','.')}
-function subjectOf(n){return (n.subject||'').trim()||'과목 없음'}
+const isStudio=n=>!!(n&&n.studio)
+const allNotes=()=>state.notes.concat(state.studioNotes)
+function subjectOf(n){if(isStudio(n))return '노트 만들기';return (n.subject||'').trim()||'과목 없음'}
 function toneOf(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%4}
 function genId(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function loadGuest(){try{const a=JSON.parse(localStorage.getItem(NOTE_STORE)||'[]');return Array.isArray(a)?a.filter(n=>n&&typeof n==='object'&&n.id&&n.title):[]}catch{return []}}
@@ -50,48 +53,60 @@ function refreshAccount(){
  box.innerHTML='<div class="accountCard"><div class="accountHead"><span class="accountG">'+svg.google+'</span><div><strong>나만의 서재</strong><span class="accountBadge local">이 기기에 저장 중</span></div></div><p class="accountNote">'+msg+'</p>'+btn+'<div class="accountLinks"><button type="button" class="linkBtn" data-account-setup>'+(state.configured?'Google 로그인 설정 바꾸기':'Google 로그인 설정하기')+'</button></div></div>'
 }
 function statsData(){
- const notes=state.notes,ym=todayKST().slice(0,7)
- const subjects=new Set(notes.map(subjectOf))
- return {total:notes.length,subjects:subjects.size,month:notes.filter(n=>String(n.date||'').startsWith(ym)).length,chars:notes.reduce((s,n)=>s+String(n.content||'').length,0)}
+ const notes=allNotes(),manual=state.notes,ym=todayKST().slice(0,7)
+ const subjects=new Set(manual.map(n=>String(n.subject||'').trim()).filter(Boolean))
+ return {total:notes.length,subjects:subjects.size,month:notes.filter(n=>String(n.date||'').startsWith(ym)).length}
 }
 function refreshStats(){
  const box=document.querySelector('#notesStats');if(!box)return
- if(state.loading){box.innerHTML='<div class="noteStat"><b>–</b><span>전체 노트</span></div><div class="noteStat"><b>–</b><span>과목</span></div><div class="noteStat"><b>–</b><span>이번 달</span></div><div class="noteStat"><b>–</b><span>총 글자</span></div>';return}
- const s=statsData()
- box.innerHTML='<div class="noteStat"><b>'+s.total+'</b><span>전체 노트</span></div><div class="noteStat"><b>'+s.subjects+'</b><span>과목</span></div><div class="noteStat"><b>'+s.month+'</b><span>이번 달</span></div><div class="noteStat"><b>'+s.chars.toLocaleString('ko-KR')+'</b><span>총 글자</span></div>'
+ if(state.loading){box.innerHTML='<div class="noteStat"><b>–</b><span>전체 노트</span></div><div class="noteStat"><b>–</b><span>과목</span></div><div class="noteStat"><b>–</b><span>이번 달</span></div>';return}
+ const s=statsData(),allActive=!state.monthOnly&&state.subject==='all',subjectActive=!state.monthOnly&&state.subject!=='all'
+ const card=(stat,value,label,active)=>'<button type="button" class="noteStat'+(active?' active':'')+'" data-stat="'+stat+'" aria-pressed="'+(active?'true':'false')+'"><b>'+value+'</b><span>'+label+'</span></button>'
+ box.innerHTML=card('all',s.total,'전체 노트',allActive)+card('subject',s.subjects,'과목',subjectActive)+card('month',s.month,'이번 달',state.monthOnly)
 }
 function subjectCounts(){
  const map=new Map()
- for(const n of state.notes){const s=subjectOf(n);map.set(s,(map.get(s)||0)+1)}
+ for(const n of allNotes()){const s=subjectOf(n);map.set(s,(map.get(s)||0)+1)}
  return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ko'))
 }
 function refreshChips(){
  const box=document.querySelector('#notesChips');if(!box)return
  if(state.loading){box.innerHTML='';return}
- const list=subjectCounts()
- if(!state.notes.length){box.innerHTML='';return}
- if(state.subject!=='all'&&!list.some(([s])=>s===state.subject))state.subject='all'
- let out='<button type="button" class="noteChip'+(state.subject==='all'?' active':'')+'" data-subject="all" aria-pressed="'+(state.subject==='all')+'">전체 <i>'+state.notes.length+'</i></button>'
+ const list=subjectCounts(),all=allNotes()
+ if(!all.length){box.innerHTML='';return}
+ if(state.subject!=='all'&&state.subject!=='__any'&&!list.some(([s])=>s===state.subject))state.subject='all'
+ let out='<button type="button" class="noteChip'+(state.subject==='all'?' active':'')+'" data-subject="all" aria-pressed="'+(state.subject==='all')+'">전체 <i>'+all.length+'</i></button>'
  for(const [s,c] of list)out+='<button type="button" class="noteChip tone-'+toneOf(s)+(state.subject===s?' active':'')+'" data-subject="'+attr(s)+'" aria-pressed="'+(state.subject===s)+'">'+html(s)+' <i>'+c+'</i></button>'
  box.innerHTML=out
 }
 function visibleNotes(){
- const q=state.query.trim().toLowerCase()
- return state.notes.filter(n=>{
-  if(state.subject!=='all'&&subjectOf(n)!==state.subject)return false
+ const q=state.query.trim().toLowerCase(),ym=todayKST().slice(0,7)
+ const list=allNotes().filter(n=>{
+  if(state.monthOnly&&!String(n.date||'').startsWith(ym))return false
+  if(state.subject==='__any'){if(!String(n.subject||'').trim()||isStudio(n))return false}
+  else if(state.subject!=='all'&&subjectOf(n)!==state.subject)return false
   if(!q)return true
-  return (String(n.title||'')+' '+String(n.subject||'')+' '+String(n.content||'')).toLowerCase().includes(q)
- }).slice().sort((a,b)=>{
-  const d=String(b.date||'').localeCompare(String(a.date||''))
-  return d||String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||''))
+  return (String(n.title||'')+' '+subjectOf(n)+' '+String(n.content||'')+' '+String(n.summary||'')).toLowerCase().includes(q)
  })
+ const stamp=n=>String(n.updatedAt||n.createdAt||'')
+ const day=n=>/^\d{4}-\d{2}-\d{2}$/.test(String(n.date||''))?String(n.date):''
+ const byNewest=(a,b)=>(day(b)||'0000-00-00').localeCompare(day(a)||'0000-00-00')||stamp(b).localeCompare(stamp(a))
+ const byOldest=(a,b)=>(day(a)||'9999-99-99').localeCompare(day(b)||'9999-99-99')||stamp(a).localeCompare(stamp(b))
+ const sorters={
+  'date-desc':byNewest,
+  'date-asc':byOldest,
+  'updated-desc':(a,b)=>stamp(b).localeCompare(stamp(a))||byNewest(a,b),
+  'title':(a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ko')||byNewest(a,b),
+  'subject':(a,b)=>subjectOf(a).localeCompare(subjectOf(b),'ko')||byNewest(a,b)
+ }
+ return list.sort(sorters[state.sort]||byNewest)
 }
 function refreshList(){
  const grid=document.querySelector('#notesGrid'),count=document.querySelector('#notesCount');if(!grid)return
  if(state.loading){if(count)count.textContent='0';grid.innerHTML='<div class="notesLoading" role="status">노트를 불러오는 중이에요…</div>';return}
  const list=visibleNotes()
  if(count)count.textContent=String(list.length)
- if(!state.notes.length){
+ if(!allNotes().length){
   grid.innerHTML='<div class="notesEmpty"><div class="notesEmptyArt">'+svg.book+'</div><h3>아직 기록한 강의 노트가 없어요</h3><p>첫 강의 노트를 기록해 보세요. 제목과 과목, 날짜만 정하면 바로 서재에 꽂혀요.</p><button type="button" class="cta" data-note-new>'+svg.plus+' 첫 노트 쓰기</button></div>'
   return
  }
@@ -100,7 +115,15 @@ function refreshList(){
   return
  }
  grid.innerHTML=list.map(n=>{
-  const subj=subjectOf(n),body=String(n.content||'').trim(),when=n.updatedAt||n.createdAt
+  const subj=subjectOf(n),body=String(n.content||n.summary||'').trim(),when=n.updatedAt||n.createdAt
+  if(isStudio(n)){
+   const id=attr(n.studioId||'')
+   return '<div class="noteCard studioCard" data-note-id="'+attr(n.id)+'">'+
+    '<div class="noteCardTop"><span class="noteSubject tone-2">'+html(subj)+'</span><time datetime="'+attr(n.date||'')+'">'+html(fmtDate(n.date))+'</time></div>'+
+    '<button type="button" class="noteTitle" data-studio-open="'+id+'">'+html(n.title)+'</button>'+
+    '<p class="noteBody">'+html(body)+'</p>'+
+    '<div class="noteCardFoot"><span class="noteMeta">'+(when?'만든 날 '+html(fmtWhen(when)):'')+'</span><span class="noteCardActions"><button type="button" data-studio-open="'+id+'" aria-label="'+attr(n.title)+' 보기">'+svg.book+'보기</button><a href="/api/jobs/'+id+'/files/note.pdf" target="_blank" rel="noopener" aria-label="'+attr(n.title)+' PDF 열기">'+svg.file+'PDF</a></span></div></div>'
+  }
   return '<div class="noteCard" data-note-id="'+attr(n.id)+'">'+
    '<div class="noteCardTop"><span class="noteSubject tone-'+toneOf(subj)+'">'+html(subj)+'</span><time datetime="'+attr(n.date||'')+'">'+html(fmtDate(n.date))+'</time></div>'+
    '<button type="button" class="noteTitle" data-note-edit="'+attr(n.id)+'">'+html(n.title)+'</button>'+
@@ -110,8 +133,8 @@ function refreshList(){
 }
 function refreshExport(){
  const md=document.querySelector('#notesExportMd'),js=document.querySelector('#notesExportJson');if(!md||!js)return
- const has=!state.loading&&state.notes.length>0
- md.disabled=!has;js.disabled=!has
+ md.disabled=state.loading||!allNotes().length
+ js.disabled=state.loading||!state.notes.length
 }
 function refreshAll(){refreshHeaderAuth();refreshAccount();refreshStats();refreshChips();refreshList();refreshExport()}
 
@@ -177,8 +200,10 @@ async function api(path,options={}){
 }
 async function initNotes(){
  const token=++state.loadToken
- state.loading=true;refreshAll()
+ state.loading=true;state.studioNotes=[];refreshAll()
  if(!state.available){state.notes=loadGuest();state.loading=false;if(token===state.loadToken)refreshAll();return}
+ let studio=[]
+ try{const s=await api('/api/studio-notes');if(Array.isArray(s.notes))studio=s.notes.map(n=>({...n,studio:true}))}catch{}
  try{
   const me=await api('/api/me')
   if(token!==state.loadToken)return
@@ -200,7 +225,29 @@ async function initNotes(){
   state.meFetched=true
  }
  if(token!==state.loadToken)return
+ state.studioNotes=studio
  state.loading=false;refreshAll()
+}
+
+async function openStudioNote(id){
+ if(!id)return
+ dialog.className='noteEditor studioNoteDialog'
+ dialog.innerHTML='<div class="noteEditorHead"><div><small>노트 만들기 결과</small><strong id="dt">불러오는 중…</strong></div>'+btn('close','close','닫기')+'</div>'
+ dialog.showModal()
+ try{
+  const job=await api('/api/jobs/'+encodeURIComponent(id)),n=job.note||{},base='/api/jobs/'+encodeURIComponent(job.id)+'/files/'
+  const section=s=>'<section class="studioNoteSection"><h3>'+html(s.title||'')+'</h3>'+(s.lecture?'<div><b>강의 요지</b><p>'+html(s.lecture)+'</p></div>':'')+(s.easy?'<div><b>쉬운 해설</b><p>'+html(s.easy)+'</p></div>':'')+(s.check?'<div><b>검증 및 보완</b><p>'+html(s.check)+'</p></div>':'')+'</section>'
+  const meta=[n.date?'강의일 '+fmtDate(n.date):'',n.version||'',n.status||''].filter(Boolean).map(html).join(' · ')
+  dialog.innerHTML='<div class="noteEditorHead"><div><small>노트 만들기 결과</small><strong id="dt">'+html(job.title||n.title||'노트')+'</strong></div>'+btn('close','close','닫기')+'</div>'+
+   '<p class="studioNoteMeta">'+meta+'</p>'+
+   '<div class="studioNoteDownloads"><a href="'+base+'note.docx" download>'+svg.down+'DOCX</a><a href="'+base+'note.pdf" download>'+svg.down+'PDF</a><a href="'+base+'note.hwpx" download>'+svg.down+'HWPX</a></div>'+
+   (n.summary?'<div class="studioNoteSummary"><b>요약</b><p>'+html(n.summary)+'</p></div>':'')+
+   ((n.sections||[]).map(section).join('')||'<p>본문 미리보기가 없어요.</p>')+
+   '<div class="studioNoteClose"><button type="button" class="cta" data-studio-close>닫기</button></div>'
+  const close=dialog.querySelector('[data-studio-close]');if(close)close.onclick=()=>dialog.close()
+ }catch(err){
+  dialog.innerHTML='<div class="noteEditorHead"><div><small>노트 만들기 결과</small><strong id="dt">불러오지 못했어요</strong></div>'+btn('close','close','닫기')+'</div><p class="noteError" role="alert">'+html(err.message||'노트를 불러오지 못했어요.')+'</p>'
+ }
 }
 
 function openGoogleSetup(){
@@ -317,7 +364,7 @@ function exportJson(){
 
 const PDF_MAX_FILES=20,PDF_MAX_BYTES=25*1024*1024,PDF_MAX_TOTAL=60*1024*1024,MAX_NOTES=500
 function fileSizeText(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
-function resetNoteFilters(){state.subject='all';state.query='';const s=document.querySelector('#notesSearchInput');if(s)s.value=''}
+function resetNoteFilters(){state.subject='all';state.monthOnly=false;state.query='';const s=document.querySelector('#notesSearchInput');if(s)s.value=''}
 async function importExtractedNotes(raw){
  const items=(Array.isArray(raw)?raw:[]).map(n=>{
   const title=String(n&&n.title||'').trim().slice(0,120)||'제목 없음'
@@ -425,30 +472,47 @@ function openPdfImport(){
 }
 
 function showNotes(){
- state.subject='all';state.query='';state.loading=true
+ state.subject='all';state.monthOnly=false;state.query='';state.loading=true
  main.innerHTML='<section class="notesView" aria-labelledby="notesTitle">'+
   '<div class="notesHero"><div class="notesHeroCopy"><small class="notesEyebrow"><span></span>나만의 서재 · Lecture Notes</small><h1 id="notesTitle">오늘의 강의를,<br>나만의 언어로 남기세요.</h1><p>제목·과목·날짜·내용만 있으면 충분해요. 정리한 강의 노트는 서재에 차곡차곡 쌓이고, 다시 꺼내 보는 순간까지 곁에 있어요.</p><div class="notesHeroActions"><button type="button" class="cta" id="notesNewBtn">'+svg.plus+' 새 노트 쓰기</button>'+(state.available?'<button type="button" class="notesGhost" id="notesPdfBtn">'+svg.upload+' PDF 가져오기</button>':'')+'<button type="button" class="notesGhost" id="notesFocusSearch">내 노트 찾기</button></div><div class="notesHeroTags"><span>'+svg.lock+' 로그인 없이도 시작</span><span>'+svg.folder+' 과목별로 정리</span><span>'+svg.cloud+' Google 로그인 시 계정 보관</span></div></div><div class="notesAccount" id="notesAccount" role="region" aria-label="Google 로그인"></div></div>'+
   '<section class="notesStats" id="notesStats" aria-label="노트 통계 요약"></section>'+
   '<section class="notesBoard" aria-labelledby="notesListTitle"><div class="notesBoardHead"><div><small class="notesKicker">내 노트</small><h2 id="notesListTitle">서재에 쌓인 강의 노트 <span id="notesCount">0</span></h2></div><div class="notesTools"><button type="button" class="notesTool" id="notesExportMd">'+svg.down+' Markdown 저장</button><button type="button" class="notesTool" id="notesExportJson">'+svg.down+' JSON 백업</button></div></div>'+
-  '<div class="notesFilterBar"><label class="notesSearchBox">'+svg.search+'<input type="search" id="notesSearchInput" maxlength="80" placeholder="제목·과목·내용에서 찾기" aria-label="노트 검색"></label><div class="notesChips" id="notesChips" role="group" aria-label="과목별로 보기"></div></div>'+
+  '<div class="notesFilterBar"><div class="notesFilterTop"><label class="notesSearchBox">'+svg.search+'<input type="search" id="notesSearchInput" maxlength="80" placeholder="제목·과목·내용에서 찾기" aria-label="노트 검색"></label><label class="notesSort">'+svg.sort+'<span>정렬</span><select id="notesSort" aria-label="노트 정렬 방식">'+[['date-desc','최신 날짜순'],['date-asc','오래된 날짜순'],['updated-desc','최근 수정순'],['title','제목순'],['subject','과목순']].map(([v,t])=>'<option value="'+v+'"'+(state.sort===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div><div class="notesChips" id="notesChips" role="group" aria-label="과목별로 보기"></div></div>'+
   '<div class="notesGrid" id="notesGrid"></div></section>'+
   '<section class="notesGuide" aria-labelledby="notesGuideTitle"><div class="notesGuideHead"><small class="notesKicker">활용 안내</small><h2 id="notesGuideTitle">세 단계면 서재가 완성돼요</h2></div><div class="notesSteps"><div class="noteStep"><span>01</span><h3>로그인 없이도 시작</h3><p>로그인 전에는 이 브라우저에 노트가 저장돼요. Google로 로그인하면 내 계정 노트로 보관되고, 이 기기에 있던 노트도 한 번에 옮겨져요.</p></div><div class="noteStep"><span>02</span><h3>제목·과목·날짜·내용으로 기록</h3><p>강의가 끝나면 제목과 과목, 날짜, 내용을 적어 저장해요. 과목 칩으로 한눈에 걸러 볼 수 있어요.</p></div><div class="noteStep"><span>03</span><h3>검색·통계·내보내기로 다시 꺼내기</h3><p>찾고 싶은 낱말로 검색하고, 통계로 기록 습관을 확인하고, Markdown이나 JSON으로 내보내 보관할 수 있어요.</p></div></div></section>'+
   '</section>'
  const search=document.querySelector('#notesSearchInput')
+ const sortSelect=document.querySelector('#notesSort')
  document.querySelector('#notesNewBtn').onclick=()=>openEditor()
  const pdfBtn=document.querySelector('#notesPdfBtn');if(pdfBtn)pdfBtn.onclick=openPdfImport
  document.querySelector('#notesFocusSearch').onclick=()=>{const b=document.querySelector('.notesBoard');b.scrollIntoView({block:'start',behavior:'smooth'});search.focus({preventScroll:true})}
  search.oninput=()=>{state.query=search.value;refreshList()}
+ if(sortSelect)sortSelect.onchange=()=>{state.sort=sortSelect.value;refreshList()}
  document.querySelector('#notesChips').onclick=e=>{
   const chip=e.target.closest('[data-subject]');if(!chip)return
-  state.subject=chip.dataset.subject;refreshChips();refreshList()
+  state.monthOnly=false;state.subject=chip.dataset.subject;refreshStats();refreshChips();refreshList()
   const active=document.querySelector('#notesChips .noteChip.active');if(active)active.focus({preventScroll:true})
  }
+ const statsBox=document.querySelector('#notesStats');if(statsBox)statsBox.onclick=e=>{
+  const card=e.target.closest('[data-stat]');if(!card)return
+  const stat=card.dataset.stat
+  if(stat==='all'){state.monthOnly=false;state.subject='all';state.query='';if(search)search.value=''}
+  else if(stat==='month'){state.monthOnly=!state.monthOnly;if(state.monthOnly)state.subject='all'}
+  else if(stat==='subject'){
+   const list=subjectCounts();if(!list.length)return
+   const on=!state.monthOnly&&state.subject!=='all'
+   state.monthOnly=false
+   state.subject=on?'all':(list.length===1?list[0][0]:'__any')
+  }
+  refreshStats();refreshChips();refreshList()
+  const next=document.querySelector('#notesStats [data-stat="'+stat+'"]');if(next)next.focus({preventScroll:true})
+ }
  document.querySelector('#notesGrid').onclick=e=>{
+  const studioOpen=e.target.closest('[data-studio-open]');if(studioOpen){openStudioNote(studioOpen.dataset.studioOpen);return}
   const edit=e.target.closest('[data-note-edit]');if(edit){openEditor(edit.dataset.noteEdit);return}
   const del=e.target.closest('[data-note-del]');if(del){removeNote(del.dataset.noteDel);return}
   if(e.target.closest('[data-note-new]')){openEditor();return}
-  if(e.target.closest('[data-filter-reset]')){state.subject='all';state.query='';if(search)search.value='';refreshChips();refreshList();return}
+  if(e.target.closest('[data-filter-reset]')){state.subject='all';state.monthOnly=false;state.query='';if(search)search.value='';refreshStats();refreshChips();refreshList();return}
  }
  document.querySelector('#notesAccount').onclick=async e=>{
   if(e.target.closest('[data-account-setup]')){openGoogleSetup();return}
