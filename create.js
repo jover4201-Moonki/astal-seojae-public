@@ -25,8 +25,8 @@ function makeStudio(){
  <div class="files"></div>
  <fieldset><legend>제작 방식</legend>
  <label class="mode"><input type="radio" name="mode" value="local" checked><span>로컬 원문 정리<small>이 컴퓨터에서 자료를 정리해요. AI 해설과 외부 사실검증은 포함하지 않아요.</small></span></label>
- <label class="mode"><input type="radio" name="mode" value="ai"><span>AI 검증형 제작<small>Codex CLI 로그인이 필요해요. AI 해설과 검증을 요청하고 근거가 부족한 부분은 미확인으로 남겨요.</small></span></label>
- <div class="consent" hidden><p>Codex CLI에서 Astra가 분석해요. 지정 검색 모델에 연결되지 않으면 외부 검증은 미완료로 남아요. 본문과 이미지는 연결된 AI 서비스로, 공개 주장에 대한 검색어는 OpenCode의 Muse로 전송돼요. 개인 정보와 계좌 정보는 미리 가려 주세요.</p><label><input type="checkbox" name="consent" value="yes" disabled> Astra 분석 및 위 자료 전송에 동의합니다.</label></div>
+ <label class="mode"><input type="radio" name="mode" value="ai"><span>AI 검증형 제작<small>OpenCode에 설정된 모델이 분석해요. AI 해설과 검증을 요청하고 근거가 부족한 부분은 미확인으로 남겨요.</small></span></label>
+ <div class="consent" hidden><p>OpenCode에 설정된 모델이 분석해요. 검색과 원문 확인도 같은 OpenCode 모델로 하며, 연결되지 않거나 근거가 부족하면 외부 검증은 미완료로 남아요. 본문과 이미지는 OpenCode에 설정된 AI 서비스로, 공개 주장에 대한 검색어도 같은 모델로 전송돼요. 개인 정보와 계좌 정보는 미리 가려 주세요.</p><label><input type="checkbox" name="consent" value="yes" disabled> OpenCode AI 분석 및 위 자료 전송에 동의합니다.</label></div>
  </fieldset>
  <p class="error" role="alert"></p>
  <button type="submit" class="cta">노트 만들기 ${icon('arrow')}</button>

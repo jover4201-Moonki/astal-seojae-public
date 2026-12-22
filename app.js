@@ -176,7 +176,7 @@ function homeLibrary(){
  const steps=window.BASICS?.steps?.length||0,responses=memory.responses||{},solved=steps?Object.keys(responses).length:0
  const basics=memory.basicsDone?'마침':solved?solved+' / '+steps:'12단계'
  const favBlock=favs.length
-  ? headingMarkup('My Library','찜한 강의',favs.length,true)+'<div class="grid">'+favs.map(b=>cardMarkup(b,'')).join('')+'</div>'
+  ? headingMarkup('My Library','찜한 강의',favs.length,true)+'<ul class="fav-titles">'+favs.map(b=>'<li><a href="'+readLink(b)+'">'+esc(b.title)+'</a></li>').join('')+'</ul>'
   : headingMarkup('My Library','찜한 강의',0,false)+
     '<div class="empty homeEmpty"><span class="homeEmptyKicker">The Library Awaits</span><h3>아직 찜한 강의가 없어요</h3><p>전체 강의에서 마음에 드는 강의의 하트를 누르면 이곳 내 서재에 차곡차곡 모여요.</p><a class="cta" href="#library">전체 강의 보러 가기'+icon('arrow')+'</a></div>'
  const preview=books.filter(b=>!memory[b.id]).slice(0,6)

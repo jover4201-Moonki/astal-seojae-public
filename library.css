@@ -58,6 +58,21 @@
 .body .posterLead{margin:0 0 .9em;color:var(--dim);font-size:.94em}
 .body .posterNote{margin:1.3em 0 0;padding:.95em 1.15em;border-radius:12px;background:var(--paper-2);border:1px solid var(--line);font-size:.88em;line-height:1.68;color:var(--dim)}
 
+/* 찜한 강의: 제목만 보여 주는 목록 (2026-12-22) */
+.fav-titles{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
+.fav-titles li{border-bottom:1px solid var(--line)}
+.fav-titles a{
+  display:block;padding:17px 2px;color:var(--ink);text-decoration:none;
+  font-family:var(--font-display);font-weight:500;
+  font-size:clamp(20px,1.7vw,23px);line-height:1.35;letter-spacing:-.03em;
+  overflow-wrap:anywhere;transition:color .2s;
+}
+.fav-titles a:hover{color:var(--accent)}
+@media (max-width:800px){
+  .fav-titles{margin-top:18px}
+  .fav-titles a{padding:15px 2px;font-size:20px}
+}
+
 /* 메인 홈페이지 (2026-12-22) */
 .homeMain{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:48px;align-items:center;padding:20px 0 10px}
 .homeMain-copy{min-width:0}
